@@ -75,6 +75,7 @@ AUDIO_CODEC_FOR_FORMAT: Final[dict[str, str]] = {
 
 AUDIO_MUXER_FOR_FORMAT: Final[dict[str, str]] = {
     "mp3": "mp3", "m4a": "ipod", "aac": "adts", "opus": "opus", "ogg": "ogg", "wav": "wav", "flac": "flac",
+    "mp4": "mp4", "webm": "webm",
 }
 
 # ------------------------------------------------------------------ разрешения

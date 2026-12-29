@@ -35,7 +35,12 @@ from urllib.parse import urlsplit
 
 from PySide6.QtCore import QObject, QRunnable, Signal
 
-from mediadl.config.defaults import COVER_SUFFIXES, FILENAME_TEMPLATE, SUBTITLE_SUFFIXES
+from mediadl.config.defaults import (
+    AUDIO_MUXER_FOR_FORMAT,
+    COVER_SUFFIXES,
+    FILENAME_TEMPLATE,
+    SUBTITLE_SUFFIXES,
+)
 from mediadl.config.settings import AppSettings
 from mediadl.core.models import (
     DownloadMode,
@@ -764,6 +769,7 @@ class DownloadWorker(QRunnable):
                 if target_format == "original" else target_format
             )
             current = self._temp_dir / f"audio.{final_ext}"
+            cover = self._download_thumbnail(info) if options.embed_thumbnail else None
             result = self._converter.extract_audio(
                 downloaded,
                 current,
@@ -771,9 +777,10 @@ class DownloadWorker(QRunnable):
                 bitrate=options.audio_bitrate,
                 normalize=options.normalize_audio,
                 tags=self._build_tags(info) if options.embed_metadata else None,
-                cover_path=self._download_thumbnail(info) if options.embed_thumbnail else None,
+                cover_path=cover,
                 on_progress=self._ffmpeg_progress,
                 probe=probe,
+                protected_audio="task" if cover is None and final_ext in AUDIO_MUXER_FOR_FORMAT else False,
             )
             if result.cancelled:
                 raise CancelledError()
@@ -782,6 +789,7 @@ class DownloadWorker(QRunnable):
             if result.warning:
                 self.signals.warning.emit(self.task.id, result.warning)
 
+        self._check_cancel()
         self._set_stage(TaskStage.SAVING)
         final = self._move_to_output(current, info, final_ext, selection)
         return final, self._save_side_files(info, final)

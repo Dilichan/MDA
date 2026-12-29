@@ -77,6 +77,8 @@ _STALL_MESSAGE = (
 ProgressCallback = Callable[[float, str], None]
 """``(доля_выполнения 0…1, текст_этапа)``"""
 
+AUDIO_EXTRACTION_STAGE = "Извлечение звука"
+
 
 def supports_isolated_amf(encoder: str) -> bool:
     """The AMD D3D11 profile is available for Windows H.264 encoding."""
@@ -172,21 +174,25 @@ class FFmpegService:
 
     # ------------------------------------------------------------ выполнение
 
-    def run_video_file(
+    def run_task_encode(
         self, args: list[str], *, source: Path, output: Path, duration: float,
         stage: str, on_progress: ProgressCallback | None,
+        audio_only: bool = False, expected_output_bytes: int | None = None,
     ) -> FFmpegResult:
         """Encode one input and publish from the sandbox staging directory."""
+        output_format = output.suffix.lower().lstrip(".")
         with tempfile.TemporaryDirectory(dir=output.parent) as folder:
             staged = Path(folder) / output.name
             available = paths.free_space_bytes(staged.parent)
             if available <= 0:
-                return FFmpegResult(False, None, "Недостаточно места для кодирования видео", -errno.ENOSPC)
+                return FFmpegResult(False, None, "Недостаточно места для преобразования файла", -errno.ENOSPC)
             result = self.run(
                 [*args[:-1], str(staged)], duration=duration, stage=stage,
                 on_progress=on_progress, output_path=staged, encode_source=source,
+                expected_output_bytes=expected_output_bytes,
                 encode_cpu_seconds=processes.media_encoding_cpu_budget(duration),
-                encode_video_format=output.suffix.lower().lstrip("."),
+                encode_audio_format=output_format if audio_only else None,
+                encode_video_format=None if audio_only else output_format,
                 maximum_output_bytes=min(available, (1 << 63) - 1),
             )
             if not result.success:
@@ -220,7 +226,7 @@ class FFmpegService:
             if available <= 0:
                 return FFmpegResult(False, None, "Недостаточно места для извлечения звука", -errno.ENOSPC)
             result = self.run(
-                [*args[:-1], str(native_output)], duration=duration, stage="Извлечение звука",
+                [*args[:-1], str(native_output)], duration=duration, stage=AUDIO_EXTRACTION_STAGE,
                 on_progress=on_progress, output_path=native_output, expected_output_bytes=expected_output_bytes,
                 encode_source=source, encode_cpu_seconds=processes.media_encoding_cpu_budget(duration),
                 encode_audio_format=audio_format, maximum_output_bytes=min(available, (1 << 63) - 1),

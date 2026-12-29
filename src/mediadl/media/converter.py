@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 from mediadl.config.defaults import (
     AUDIO_CODEC_FOR_FORMAT,
@@ -19,6 +20,7 @@ from mediadl.config.defaults import (
     VIDEO_MUXER_FOR_FORMAT,
 )
 from mediadl.media.ffmpeg_service import (
+    AUDIO_EXTRACTION_STAGE,
     CANCELLED,
     FFmpegResult,
     FFmpegService,
@@ -550,7 +552,7 @@ class Converter:
         stage = "Преобразование контейнера"
         software_encode = encoder in ("libx264", "libvpx-vp9") or (not encoder and transcode_audio)
         if protected_video and target in VIDEO_MUXER_FOR_FORMAT and (software_encode or supports_isolated_amf(encoder)):
-            result = self._ffmpeg.run_video_file(
+            result = self._ffmpeg.run_task_encode(
                 args, source=source, output=output_path, duration=probe.duration,
                 stage=stage, on_progress=on_progress,
             )
@@ -598,9 +600,9 @@ class Converter:
         cover_path: Path | None = None,
         on_progress: ProgressCallback | None = None,
         probe: ProbeResult | None = None,
-        protected_audio: bool = False,
+        protected_audio: bool | Literal["task"] = False,
     ) -> ConvertResult:
-        """Извлечь или преобразовать звуковую дорожку."""
+        """Извлечь звук с публикацией в файл задачи или в зарезервированный inode."""
         if not source.is_file():
             return ConvertResult(False, error=missing_file(source))
 
@@ -686,11 +688,16 @@ class Converter:
             elif audio is not None and audio.bitrate and not normalize:
                 expected_bytes = int(duration * audio.bitrate / 8)
 
-        if protected_audio:
+        if protected_audio == "task":
+            result = self._ffmpeg.run_task_encode(
+                args, source=source, output=output_path, duration=duration, stage=AUDIO_EXTRACTION_STAGE,
+                on_progress=on_progress, audio_only=True, expected_output_bytes=expected_bytes,
+            )
+        elif protected_audio:
             result = self._ffmpeg.run_audio_file(args, source=source, output=output_path, duration=duration,
                                                  on_progress=on_progress, expected_output_bytes=expected_bytes)
         else:
-            result = self._ffmpeg.run(args, duration=duration, stage="Извлечение звука", on_progress=on_progress,
+            result = self._ffmpeg.run(args, duration=duration, stage=AUDIO_EXTRACTION_STAGE, on_progress=on_progress,
                                       output_path=output_path, expected_output_bytes=expected_bytes)
 
         if not result.cancelled and not result.success and not result.no_space and embed_cover:
