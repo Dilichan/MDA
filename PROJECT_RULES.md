@@ -508,8 +508,8 @@
   открыть самостоятельный read description. `fd:` не подходит: FFmpeg
   [повторно открывает URL без options](https://raw.githubusercontent.com/FFmpeg/FFmpeg/n9.0.2/libavformat/mux_utils.c),
   а dup разделяет offset. Linux guard failure не допускает обычного
-  повторного запуска. Кодирование и subtitles пока не получают эту policy;
-  это явная граница реализации, не fallback отказа.
+  повторного запуска. Кодирование использует отдельную `media_encode_policy`
+  с собственным CPU-бюджетом и тем же способом передачи файлов.
 - Windows copy-video/copy-audio remux без субтитров использует тот же
   `media_remux_policy`/FFmpegService и unique profile/atomic Job. Источник —
   readonly stdin; stdout/stderr — отдельные bounded progress/diagnostic
@@ -541,6 +541,14 @@
   в этот этап. API: [OWNER RIGHTS](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-identifiers),
   [CreateFile](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew),
   [SetSecurityInfo](https://learn.microsoft.com/en-us/windows/win32/api/aclapi/nf-aclapi-setsecurityinfo).
+- Программное кодирование MP4, MKV, MOV и WebM в `DownloadWorker`
+  использует одно читаемое медиа и один новый выход в каталоге задачи.
+  В Windows H.264 AMF для MP4, MKV и MOV использует общий с подготовкой
+  комнаты профиль LPAC с `registryRead`. Выбирается AMD D3D11, кадр
+  переводится в NV12 и передаётся устройству после фильтров программы.
+  При отказе кодировщика повтор libx264 остаётся в LPAC без capabilities.
+  Подготовленный файл доступен для публикации после остановки процесса
+  и отзыва прав на временный выход.
 - libmpv применяет `SECURITY_OPTIONS` после output/window overrides:
   config/scripts/references/unsafe playlists/cookies отключены. Отказ
   обязательной опции закрывает handle и останавливает запуск; отсутствие

@@ -25,6 +25,7 @@ from mediadl.media.ffmpeg_service import (
     ProgressCallback,
     missing_file,
     short_ffmpeg_error,
+    supports_isolated_amf,
 )
 from mediadl.media.ffprobe_service import FFprobeService, LocalMediaProbe, ProbeResult
 from mediadl.media.hardware_encoder import CPU_FALLBACK_NOTE, HardwareEncoderDetector, detector_for
@@ -458,7 +459,7 @@ class Converter:
         нельзя сначала записать в WebM, а затем исправить. Исходник приходит
         в промежуточном MKV, видео и звук перекодируются только когда этого
         требует контейнер. Известные битрейты сохраняются. При `protected_video`
-        программное кодирование поддерживаемых форматов изолируется в каталоге задачи.
+        поддерживаемые кодировщики пишут в изолированный каталог задачи.
         """
         if not source.is_file():
             return ConvertResult(False, error=missing_file(source))
@@ -548,7 +549,7 @@ class Converter:
 
         stage = "Преобразование контейнера"
         software_encode = encoder in ("libx264", "libvpx-vp9") or (not encoder and transcode_audio)
-        if protected_video and target in VIDEO_MUXER_FOR_FORMAT and software_encode:
+        if protected_video and target in VIDEO_MUXER_FOR_FORMAT and (software_encode or supports_isolated_amf(encoder)):
             result = self._ffmpeg.run_video_file(
                 args, source=source, output=output_path, duration=probe.duration,
                 stage=stage, on_progress=on_progress,

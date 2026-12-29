@@ -19,6 +19,7 @@ import os
 import re
 import stat
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -66,6 +67,7 @@ _STALL_TIMEOUT = 300.0
 _KILL_GRACE = 5.0
 _MAX_PROGRESS_LINE_CHARS = 4096
 _MAX_STDERR_LINE_CHARS = 16000
+_AMF_ENCODER = "h264_amf"
 
 _STALL_MESSAGE = (
     f"FFmpeg перестал отвечать: {format_eta(_STALL_TIMEOUT)} без признаков работы. "
@@ -74,6 +76,11 @@ _STALL_MESSAGE = (
 
 ProgressCallback = Callable[[float, str], None]
 """``(доля_выполнения 0…1, текст_этапа)``"""
+
+
+def supports_isolated_amf(encoder: str) -> bool:
+    """The AMD D3D11 profile is available for Windows H.264 encoding."""
+    return sys.platform == "win32" and encoder == _AMF_ENCODER
 
 
 def _output_margin(size: int) -> int:
@@ -270,15 +277,16 @@ class FFmpegService:
         # The selected file policy owns the exact input and output for this launch.
         encoding = encode_source is not None
         audio_only = encode_audio_format is not None
-        amf = encoding and not audio_only and ("-c:v", "h264_amf") in pairwise(args)
+        amf = encoding and not audio_only and ("-c:v", _AMF_ENCODER) in pairwise(args)
         if encoding != (encode_cpu_seconds is not None) or (encoding and remux_source is not None):
             raise ValueError("Protected encoding requires one source and an explicit CPU limit")
         if audio_only and (not encoding or encode_audio_format not in AUDIO_MUXER_FOR_FORMAT):
             raise ValueError("Protected audio requires a supported output format and encoding policy")
         if encode_video_format is not None and (
-            not encoding or audio_only or amf or encode_video_format not in VIDEO_MUXER_FOR_FORMAT
+            not encoding or audio_only or encode_video_format not in VIDEO_MUXER_FOR_FORMAT
+            or (amf and encode_video_format == "webm")
         ):
-            raise ValueError("Protected software video requires a supported output format and encoding policy")
+            raise ValueError("Protected video requires a supported output format and encoding policy")
 
         muxer = "mp4"
         if encode_audio_format is not None:
@@ -536,7 +544,7 @@ class FFmpegService:
             if muxer == "webm":
                 codecs.update({"-c:v": ("libvpx-vp9", "copy"), "-c:a": ("copy", "libopus")})
             else:
-                codecs.update({"-c:v": ("h264_amf",) if amf else ("libx264", "copy"), "-c:a": ("copy", "aac")})
+                codecs.update({"-c:v": (_AMF_ENCODER,) if amf else ("libx264", "copy"), "-c:a": ("copy", "aac")})
             if "-an" in args:
                 if args.count("-an") != 1 or "-c:a" in args:
                     raise ValueError("Protected video without audio must not select an audio codec")
@@ -557,12 +565,18 @@ class FFmpegService:
             raise ValueError("Protected encoding requires a video or audio encoder")
         rewritten = ["-filter_threads", "2"] if encode_video else []
         if amf:
-            if any(args.count(option) != 1 or args.index(option) + 1 >= len(args) - 1
-                   for option in ("-vf", "-pix_fmt")):
-                raise ValueError("Protected AMF encoding requires one video filter and pixel format")
+            if args.count("-pix_fmt") != 1 or args.index("-pix_fmt") + 1 >= len(args) - 1:
+                raise ValueError("Protected AMF encoding requires one pixel format")
             args = args.copy()
-            args[args.index("-vf") + 1] += ",format=nv12,hwupload"
             args[args.index("-pix_fmt") + 1] = "d3d11"
+            upload_filter = "format=nv12,hwupload"
+            if "-vf" in args:
+                filter_value = args.index("-vf") + 1
+                if args.count("-vf") != 1 or filter_value >= len(args) - 1:
+                    raise ValueError("Protected AMF encoding accepts one video filter chain")
+                args[filter_value] += f",{upload_filter}"
+            else:
+                args[-1:-1] = ["-vf", upload_filter]
             rewritten.extend(("-init_hw_device", "d3d11va=amd:,vendor_id=0x1002", "-filter_hw_device", "amd"))
         previous = 0
         for number, index in enumerate(inputs):

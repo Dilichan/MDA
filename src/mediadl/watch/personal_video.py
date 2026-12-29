@@ -27,7 +27,6 @@ import json
 import logging
 import os
 import shutil
-import sys
 import threading
 import time
 from collections.abc import Callable
@@ -54,7 +53,7 @@ from PySide6.QtNetwork import QNetworkReply, QNetworkRequest
 
 from mediadl.downloader.exceptions import ErrorCode, error_info
 from mediadl.media.converter import room_encode_arguments, room_remux_arguments
-from mediadl.media.ffmpeg_service import FFmpegService, short_ffmpeg_error
+from mediadl.media.ffmpeg_service import FFmpegService, short_ffmpeg_error, supports_isolated_amf
 from mediadl.media.ffprobe_service import FFprobeService
 from mediadl.media.hardware_encoder import CPU_FALLBACK_NOTE, detector_for
 from mediadl.services import cleanup
@@ -725,7 +724,7 @@ class _PrepareWorker(QRunnable):
                         video_kbps=plan.video_kbps, audio_kbps=plan.audio_kbps, hdr=video.is_hdr,
                         encoder=candidate,
                         copy_audio=bool(audio and direct_audio and audio_rate and plan.audio_kbps >= audio_rate),
-                    ), candidate == "libx264" or (sys.platform == "win32" and candidate == "h264_amf"))
+                    ), candidate == "libx264" or supports_isolated_amf(candidate))
                     for candidate in encoders
                 ]
 

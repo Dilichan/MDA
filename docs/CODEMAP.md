@@ -7,7 +7,7 @@
 скорее всего, она уже есть. Дубликаты потом невозможно сопровождать:
 исправление уезжает в одну копию, а ошибка остаётся во второй.
 
-Модулей: 144 · публичных символов: 2537
+Модулей: 144 · публичных символов: 2538
 
 ## Как искать
 
@@ -581,6 +581,7 @@ Ownership records for conversion parts outside the application directory.
 
 Запуск FFmpeg с чтением прогресса без блокировки интерфейса (раздел 26 ТЗ).
 
+- `supports_isolated_amf(encoder)` — The AMD D3D11 profile is available for Windows H.264 encoding.
 - **class `_Heartbeat`** — Момент последнего признака жизни FFmpeg (``time.monotonic``).
 - `missing_file(source)` — Что сказать про исходник, которого нет на месте.
 - `short_ffmpeg_error(stderr)` — Вернуть одну содержательную строку из диагностического вывода FFmpeg.
