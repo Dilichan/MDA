@@ -452,7 +452,7 @@
           "kind": "function",
           "signature": "profiles_for_orientation(orientation)",
           "summary": "",
-          "line": 91,
+          "line": 96,
           "parent": ""
         },
         {
@@ -460,7 +460,7 @@
           "kind": "function",
           "signature": "hotkey_fields()",
           "summary": "Действие → поле настроек, в порядке таблицы.",
-          "line": 171,
+          "line": 176,
           "parent": ""
         }
       ]
@@ -2959,7 +2959,7 @@
           "kind": "function",
           "signature": "requested_bitrate(bitrate)",
           "summary": "Битрейт из настройки; непонятное — DEFAULT_AUDIO_KBPS.",
-          "line": 45,
+          "line": 46,
           "parent": ""
         },
         {
@@ -2967,7 +2967,7 @@
           "kind": "function",
           "signature": "pointless_upscale(source_kbps, bitrate, audio_format)",
           "summary": "Предупреждение о битрейте выше исходного — или пустая строка.",
-          "line": 53,
+          "line": 54,
           "parent": ""
         },
         {
@@ -2975,7 +2975,7 @@
           "kind": "function",
           "signature": "upscale_warning(source_kbits, target_kbits)",
           "summary": "Повышать битрейт бессмысленно — сказать об этом одними словами.",
-          "line": 71,
+          "line": 72,
           "parent": ""
         },
         {
@@ -2983,7 +2983,7 @@
           "kind": "class",
           "signature": "ConvertResult",
           "summary": "",
-          "line": 86,
+          "line": 87,
           "parent": ""
         },
         {
@@ -2991,7 +2991,7 @@
           "kind": "method",
           "signature": "of(result, output_path, *, warning)",
           "summary": "Итог FFmpeg — в итог операции. Одно правило на все операции.",
-          "line": 94,
+          "line": 95,
           "parent": "ConvertResult"
         },
         {
@@ -2999,7 +2999,7 @@
           "kind": "class",
           "signature": "MediaTags",
           "summary": "",
-          "line": 110,
+          "line": 111,
           "parent": ""
         },
         {
@@ -3007,7 +3007,7 @@
           "kind": "method",
           "signature": "as_args()",
           "summary": "",
-          "line": 117,
+          "line": 118,
           "parent": "MediaTags"
         },
         {
@@ -3015,7 +3015,7 @@
           "kind": "function",
           "signature": "video_filter(landscape_w, landscape_h, *, hdr)",
           "summary": "Цепочка фильтров: размер кадра и, для HDR, приведение к обычному.",
-          "line": 164,
+          "line": 165,
           "parent": ""
         },
         {
@@ -3023,7 +3023,7 @@
           "kind": "function",
           "signature": "room_remux_arguments(source, output, *, audio_map, subtitle_map, copy_audio, audio_kbps)",
           "summary": "Переложить ролик для комнаты: видео байт в байт, лишнее убрать.",
-          "line": 186,
+          "line": 187,
           "parent": ""
         },
         {
@@ -3031,7 +3031,7 @@
           "kind": "function",
           "signature": "room_encode_arguments(source, output, *, audio_map, subtitle_map, width, height, video_kbps, audio_kbps, hdr, encoder, copy_audio)",
           "summary": "Пережать ролик под потолок комнаты выбранным кодировщиком.",
-          "line": 211,
+          "line": 212,
           "parent": ""
         },
         {
@@ -3039,7 +3039,7 @@
           "kind": "class",
           "signature": "Converter",
           "summary": "Все операции перекодирования и преобразования.",
-          "line": 247,
+          "line": 248,
           "parent": ""
         },
         {
@@ -3047,7 +3047,7 @@
           "kind": "method",
           "signature": "__init__(ffmpeg, ffprobe, detector)",
           "summary": "",
-          "line": 250,
+          "line": 251,
           "parent": "Converter"
         },
         {
@@ -3055,7 +3055,7 @@
           "kind": "method",
           "signature": "merge_to_longest_track(video, audio, output_path, *, on_progress)",
           "summary": "Склеить раздельные дорожки, повторяя короткую до длины длинной.",
-          "line": 262,
+          "line": 263,
           "parent": "Converter"
         },
         {
@@ -3063,15 +3063,15 @@
           "kind": "method",
           "signature": "scale_video(source, output_path, target_width, target_height, *, add_padding, allow_upscale, hardware, codec, quality, copy_audio, faststart, on_progress, probe)",
           "summary": "Уменьшить разрешение с сохранением пропорций.",
-          "line": 340,
+          "line": 341,
           "parent": "Converter"
         },
         {
           "name": "fit_container",
           "kind": "method",
-          "signature": "fit_container(source, output_path, *, target_width, target_height, add_padding, allow_upscale, hardware, quality, faststart, on_progress, probe, protected_mp4)",
+          "signature": "fit_container(source, output_path, *, target_width, target_height, add_padding, allow_upscale, hardware, quality, faststart, on_progress, probe, protected_video)",
           "summary": "Привести кодеки к контейнеру, при необходимости изменив размер.",
-          "line": 438,
+          "line": 439,
           "parent": "Converter"
         },
         {
@@ -3079,7 +3079,7 @@
           "kind": "method",
           "signature": "extract_audio(source, output_path, *, audio_format, bitrate, normalize, tags, cover_path, on_progress, probe, protected_audio)",
           "summary": "Извлечь или преобразовать звуковую дорожку.",
-          "line": 585,
+          "line": 588,
           "parent": "Converter"
         },
         {
@@ -3087,7 +3087,7 @@
           "kind": "method",
           "signature": "embed_metadata(source, output_path, tags, *, cover_path, on_progress)",
           "summary": "Записать теги и обложку копированием потоков (без потери качества).",
-          "line": 703,
+          "line": 706,
           "parent": "Converter"
         },
         {
@@ -3095,7 +3095,7 @@
           "kind": "method",
           "signature": "embed_subtitles(source, subtitle_paths, output_path, *, on_progress)",
           "summary": "Встроить субтитры отдельными дорожками (контейнер MKV/MP4).",
-          "line": 750,
+          "line": 753,
           "parent": "Converter"
         },
         {
@@ -3103,7 +3103,7 @@
           "kind": "method",
           "signature": "burn_subtitles(source, subtitle_path, output_path, *, hardware, quality, on_progress, probe)",
           "summary": "Наложить субтитры на изображение (требует перекодирования).",
-          "line": 822,
+          "line": 825,
           "parent": "Converter"
         },
         {
@@ -3111,7 +3111,7 @@
           "kind": "method",
           "signature": "repack(source, output_path, *, faststart, on_progress)",
           "summary": "Переложить видео и звук в контейнер по расширению, не перекодируя.",
-          "line": 914,
+          "line": 917,
           "parent": "Converter"
         },
         {
@@ -3119,7 +3119,7 @@
           "kind": "method",
           "signature": "remux_plain(source, output_path)",
           "summary": "Файл в файл, формат — по расширению: субтитры VTT ↔ SRT, обложка WebP → JPEG.",
-          "line": 939,
+          "line": 942,
           "parent": "Converter"
         },
         {
@@ -3127,7 +3127,7 @@
           "kind": "method",
           "signature": "strip_audio(source, output_path, *, on_progress)",
           "summary": "Удалить звуковую дорожку без перекодирования видео.",
-          "line": 949,
+          "line": 952,
           "parent": "Converter"
         }
       ]
@@ -3142,7 +3142,7 @@
           "kind": "class",
           "signature": "_Heartbeat",
           "summary": "Момент последнего признака жизни FFmpeg (``time.monotonic``).",
-          "line": 80,
+          "line": 84,
           "parent": ""
         },
         {
@@ -3150,7 +3150,7 @@
           "kind": "function",
           "signature": "missing_file(source)",
           "summary": "Что сказать про исходник, которого нет на месте.",
-          "line": 97,
+          "line": 101,
           "parent": ""
         },
         {
@@ -3158,7 +3158,7 @@
           "kind": "function",
           "signature": "short_ffmpeg_error(stderr)",
           "summary": "Вернуть одну содержательную строку из диагностического вывода FFmpeg.",
-          "line": 102,
+          "line": 106,
           "parent": ""
         },
         {
@@ -3166,7 +3166,7 @@
           "kind": "function",
           "signature": "ffmpeg_no_space(stderr, returncode)",
           "summary": "AVERROR(ENOSPC), включая unsigned код процесса Windows.",
-          "line": 116,
+          "line": 120,
           "parent": ""
         },
         {
@@ -3174,7 +3174,7 @@
           "kind": "class",
           "signature": "FFmpegResult",
           "summary": "",
-          "line": 125,
+          "line": 129,
           "parent": ""
         },
         {
@@ -3182,7 +3182,7 @@
           "kind": "method",
           "signature": "no_space()",
           "summary": "",
-          "line": 133,
+          "line": 137,
           "parent": "FFmpegResult"
         },
         {
@@ -3190,7 +3190,7 @@
           "kind": "class",
           "signature": "FFmpegService",
           "summary": "Единая точка запуска FFmpeg.",
-          "line": 137,
+          "line": 141,
           "parent": ""
         },
         {
@@ -3198,7 +3198,7 @@
           "kind": "method",
           "signature": "__init__(ffmpeg_path)",
           "summary": "",
-          "line": 140,
+          "line": 144,
           "parent": "FFmpegService"
         },
         {
@@ -3206,7 +3206,7 @@
           "kind": "method",
           "signature": "available()",
           "summary": "",
-          "line": 147,
+          "line": 151,
           "parent": "FFmpegService"
         },
         {
@@ -3214,7 +3214,7 @@
           "kind": "method",
           "signature": "path()",
           "summary": "",
-          "line": 151,
+          "line": 155,
           "parent": "FFmpegService"
         },
         {
@@ -3222,15 +3222,15 @@
           "kind": "method",
           "signature": "require()",
           "summary": "",
-          "line": 154,
+          "line": 158,
           "parent": "FFmpegService"
         },
         {
-          "name": "run_mp4_encode",
+          "name": "run_video_file",
           "kind": "method",
-          "signature": "run_mp4_encode(args, *, source, output, duration, stage, on_progress)",
-          "summary": "Encode with one allowed input and publish from the task's staging directory.",
-          "line": 164,
+          "signature": "run_video_file(args, *, source, output, duration, stage, on_progress)",
+          "summary": "Encode one input and publish from the sandbox staging directory.",
+          "line": 168,
           "parent": "FFmpegService"
         },
         {
@@ -3238,15 +3238,15 @@
           "kind": "method",
           "signature": "run_audio_file(args, *, source, output, duration, on_progress, expected_output_bytes)",
           "summary": "Extract audio in native staging, then fill the caller's reserved output inode.",
-          "line": 187,
+          "line": 192,
           "parent": "FFmpegService"
         },
         {
           "name": "run",
           "kind": "method",
-          "signature": "run(args, *, duration, stage, on_progress, output_path, timeout, low_priority, reset_cancel, expected_output_bytes, remux_source, encode_source, encode_cpu_seconds, encode_audio_format, maximum_output_bytes)",
+          "signature": "run(args, *, duration, stage, on_progress, output_path, timeout, low_priority, reset_cancel, expected_output_bytes, remux_source, encode_source, encode_cpu_seconds, encode_audio_format, encode_video_format, maximum_output_bytes)",
           "summary": "Выполнить FFmpeg с указанными аргументами (без имени программы).",
-          "line": 233,
+          "line": 238,
           "parent": "FFmpegService"
         },
         {
@@ -3254,7 +3254,7 @@
           "kind": "method",
           "signature": "cancel()",
           "summary": "Остановить текущий процесс FFmpeg.",
-          "line": 695,
+          "line": 716,
           "parent": "FFmpegService"
         },
         {
@@ -3262,7 +3262,7 @@
           "kind": "method",
           "signature": "request_cancel()",
           "summary": "Попросить FFmpeg остановиться, не блокируя вызывающий поток.",
-          "line": 728,
+          "line": 749,
           "parent": "FFmpegService"
         },
         {
@@ -3270,7 +3270,7 @@
           "kind": "method",
           "signature": "cancelled()",
           "summary": "",
-          "line": 748,
+          "line": 769,
           "parent": "FFmpegService"
         },
         {
@@ -3278,7 +3278,7 @@
           "kind": "method",
           "signature": "version(*, cancelled)",
           "summary": "",
-          "line": 753,
+          "line": 774,
           "parent": "FFmpegService"
         }
       ]

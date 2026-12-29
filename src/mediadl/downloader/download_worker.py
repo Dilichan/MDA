@@ -573,7 +573,7 @@ class DownloadWorker(QRunnable):
                 hardware=options.hardware_acceleration,
                 faststart=self._settings.video.faststart,
                 on_progress=self._ffmpeg_progress,
-                protected_mp4=True,
+                protected_video=True,
             )
             if result.cancelled:
                 raise CancelledError()

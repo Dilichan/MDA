@@ -28,7 +28,11 @@ from itertools import pairwise
 from pathlib import Path
 from typing import BinaryIO
 
-from mediadl.config.defaults import AUDIO_CODEC_FOR_FORMAT, AUDIO_MUXER_FOR_FORMAT
+from mediadl.config.defaults import (
+    AUDIO_CODEC_FOR_FORMAT,
+    AUDIO_MUXER_FOR_FORMAT,
+    VIDEO_MUXER_FOR_FORMAT,
+)
 from mediadl.downloader.exceptions import DownloadError, ErrorCode
 from mediadl.media.input_policy import flat_file_input_options
 from mediadl.utils import paths, processes
@@ -161,11 +165,11 @@ class FFmpegService:
 
     # ------------------------------------------------------------ выполнение
 
-    def run_mp4_encode(
+    def run_video_file(
         self, args: list[str], *, source: Path, output: Path, duration: float,
         stage: str, on_progress: ProgressCallback | None,
     ) -> FFmpegResult:
-        """Encode with one allowed input and publish from the task's staging directory."""
+        """Encode one input and publish from the sandbox staging directory."""
         with tempfile.TemporaryDirectory(dir=output.parent) as folder:
             staged = Path(folder) / output.name
             available = paths.free_space_bytes(staged.parent)
@@ -175,6 +179,7 @@ class FFmpegService:
                 [*args[:-1], str(staged)], duration=duration, stage=stage,
                 on_progress=on_progress, output_path=staged, encode_source=source,
                 encode_cpu_seconds=processes.media_encoding_cpu_budget(duration),
+                encode_video_format=output.suffix.lower().lstrip("."),
                 maximum_output_bytes=min(available, (1 << 63) - 1),
             )
             if not result.success:
@@ -246,6 +251,7 @@ class FFmpegService:
         encode_source: Path | None = None,
         encode_cpu_seconds: int | None = None,
         encode_audio_format: str | None = None,
+        encode_video_format: str | None = None,
         maximum_output_bytes: int | None = None,
     ) -> FFmpegResult:
         """Выполнить FFmpeg с указанными аргументами (без имени программы).
@@ -269,6 +275,16 @@ class FFmpegService:
             raise ValueError("Protected encoding requires one source and an explicit CPU limit")
         if audio_only and (not encoding or encode_audio_format not in AUDIO_MUXER_FOR_FORMAT):
             raise ValueError("Protected audio requires a supported output format and encoding policy")
+        if encode_video_format is not None and (
+            not encoding or audio_only or amf or encode_video_format not in VIDEO_MUXER_FOR_FORMAT
+        ):
+            raise ValueError("Protected software video requires a supported output format and encoding policy")
+
+        muxer = "mp4"
+        if encode_audio_format is not None:
+            muxer = AUDIO_MUXER_FOR_FORMAT[encode_audio_format]
+        elif encode_video_format is not None:
+            muxer = VIDEO_MUXER_FOR_FORMAT[encode_video_format]
         protected_source = encode_source if encoding else remux_source
         executable = self.require()
         if reset_cancel:
@@ -287,27 +303,29 @@ class FFmpegService:
 
         policy = None
         if protected_source is not None:
-            input_options = {"second_input": True} if args.count("-i") == 2 and "mov_text" in args else {}
+            second_input = (
+                muxer == "mp4" and encode_video_format is None
+                and args.count("-i") == 2 and "mov_text" in args
+            )
             if (output_path is None or type(maximum_output_bytes) is not int
                     or not 0 < maximum_output_bytes <= (1 << 63) - 1):
                 raise ValueError("Protected media requires an output and a positive byte ceiling")
             try:
                 if encode_cpu_seconds is not None:
-                    muxer = AUDIO_MUXER_FOR_FORMAT[encode_audio_format] if encode_audio_format is not None else "mp4"
                     policy = processes.media_encode_policy(executable, output_path=output_path,
                         output_limit=maximum_output_bytes, cpu_seconds=encode_cpu_seconds, amf=amf, muxer=muxer,
-                        **input_options)
+                        second_input=second_input)
                 else:
                     actual_size = protected_source.stat().st_size
                     policy = processes.media_remux_policy(executable, output_path=output_path,
                         output_limit=min(maximum_output_bytes, actual_size + _output_margin(actual_size)),
-                        **input_options)
+                        second_input=second_input)
             except OSError as exc:
                 log.error("Защищённая обработка видео не запущена: %s", sanitize(str(exc)))
                 return FFmpegResult(False, None, "Не удалось включить защиту обработки видео", -1)
             if policy is not None:
                 args = self._file_output_arguments(args, protected_source, output_path, policy,
-                                                   encoding=encoding, amf=amf, audio_only=audio_only)
+                                                   encoding=encoding, amf=amf, audio_only=audio_only, muxer=muxer)
         combined_progress = policy is not None and (policy.output_to_stdout or policy.input_to_stdout)
 
         command = [
@@ -501,7 +519,7 @@ class FFmpegService:
     @staticmethod
     def _file_output_arguments(
         args: list[str], source: Path, output: Path, policy: processes.MediaFilePolicy, *, encoding: bool,
-        amf: bool, audio_only: bool,
+        amf: bool, audio_only: bool, muxer: str,
     ) -> list[str]:
         """Bind each demuxer to the same authorized file and a separate cursor."""
         inputs = [index for index, argument in enumerate(args) if argument == "-i"]
@@ -515,7 +533,10 @@ class FFmpegService:
                 raise ValueError("Protected audio requires one input with video disabled")
             codecs = {"-c:a": ("copy", "alac", *AUDIO_CODEC_FOR_FORMAT.values())}
         elif encoding:
-            codecs.update({"-c:v": ("h264_amf",) if amf else ("libx264", "copy"), "-c:a": ("copy", "aac")})
+            if muxer == "webm":
+                codecs.update({"-c:v": ("libvpx-vp9", "copy"), "-c:a": ("copy", "libopus")})
+            else:
+                codecs.update({"-c:v": ("h264_amf",) if amf else ("libx264", "copy"), "-c:a": ("copy", "aac")})
             if "-an" in args:
                 if args.count("-an") != 1 or "-c:a" in args:
                     raise ValueError("Protected video without audio must not select an audio codec")
@@ -529,9 +550,9 @@ class FFmpegService:
             for flag, allowed in codecs.items()
         ):
             raise ValueError("The requested codecs do not match the protected file policy")
-        encode_video = not audio_only and args[args.index("-c:v") + 1] == "libx264"
+        encode_video = encoding and not (audio_only or amf) and args[args.index("-c:v") + 1] != "copy"
         if encoding and not (audio_only or encode_video or amf) and (
-            "-c:a" not in codecs or args[args.index("-c:a") + 1] != "aac"
+            "-c:a" not in codecs or args[args.index("-c:a") + 1] == "copy"
         ):
             raise ValueError("Protected encoding requires a video or audio encoder")
         rewritten = ["-filter_threads", "2"] if encode_video else []

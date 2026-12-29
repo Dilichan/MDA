@@ -568,7 +568,7 @@ Ownership records for conversion parts outside the application directory.
   - `__init__(ffmpeg, ffprobe, detector)`
   - `merge_to_longest_track(video, audio, output_path, *, on_progress)` — Склеить раздельные дорожки, повторяя короткую до длины длинной.
   - `scale_video(source, output_path, target_width, target_height, *, add_padding, allow_upscale, hardware, codec, quality, copy_audio, faststart, on_progress, probe)` — Уменьшить разрешение с сохранением пропорций.
-  - `fit_container(source, output_path, *, target_width, target_height, add_padding, allow_upscale, hardware, quality, faststart, on_progress, probe, protected_mp4)` — Привести кодеки к контейнеру, при необходимости изменив размер.
+  - `fit_container(source, output_path, *, target_width, target_height, add_padding, allow_upscale, hardware, quality, faststart, on_progress, probe, protected_video)` — Привести кодеки к контейнеру, при необходимости изменив размер.
   - `extract_audio(source, output_path, *, audio_format, bitrate, normalize, tags, cover_path, on_progress, probe, protected_audio)` — Извлечь или преобразовать звуковую дорожку.
   - `embed_metadata(source, output_path, tags, *, cover_path, on_progress)` — Записать теги и обложку копированием потоков (без потери качества).
   - `embed_subtitles(source, subtitle_paths, output_path, *, on_progress)` — Встроить субтитры отдельными дорожками (контейнер MKV/MP4).
@@ -592,9 +592,9 @@ Ownership records for conversion parts outside the application directory.
   - `available()`
   - `path()`
   - `require()`
-  - `run_mp4_encode(args, *, source, output, duration, stage, on_progress)` — Encode with one allowed input and publish from the task's staging directory.
+  - `run_video_file(args, *, source, output, duration, stage, on_progress)` — Encode one input and publish from the sandbox staging directory.
   - `run_audio_file(args, *, source, output, duration, on_progress, expected_output_bytes)` — Extract audio in native staging, then fill the caller's reserved output inode.
-  - `run(args, *, duration, stage, on_progress, output_path, timeout, low_priority, reset_cancel, expected_output_bytes, remux_source, encode_source, encode_cpu_seconds, encode_audio_format, maximum_output_bytes)` — Выполнить FFmpeg с указанными аргументами (без имени программы).
+  - `run(args, *, duration, stage, on_progress, output_path, timeout, low_priority, reset_cancel, expected_output_bytes, remux_source, encode_source, encode_cpu_seconds, encode_audio_format, encode_video_format, maximum_output_bytes)` — Выполнить FFmpeg с указанными аргументами (без имени программы).
   - `cancel()` — Остановить текущий процесс FFmpeg.
   - `request_cancel()` — Попросить FFmpeg остановиться, не блокируя вызывающий поток.
   - `cancelled()`

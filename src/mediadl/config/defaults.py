@@ -32,6 +32,11 @@ CONTAINER_AUDIO_CODECS: Final[dict[str, frozenset[str]]] = {
     "mkv": frozenset(),
 }
 
+# FFmpeg cannot infer the container from the inherited Linux output descriptor.
+VIDEO_MUXER_FOR_FORMAT: Final[dict[str, str]] = {
+    "mp4": "mp4", "mkv": "matroska", "webm": "webm", "mov": "mov",
+}
+
 # ------------------------------------------------------------------ аудио
 
 AUDIO_FORMATS: Final[tuple[tuple[str, str], ...]] = (

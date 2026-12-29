@@ -16,6 +16,7 @@ from mediadl.config.defaults import (
     CONTAINER_AUDIO_CODECS,
     CONTAINER_VIDEO_CODECS,
     LOSSLESS_AUDIO_FORMATS,
+    VIDEO_MUXER_FOR_FORMAT,
 )
 from mediadl.media.ffmpeg_service import (
     CANCELLED,
@@ -449,15 +450,15 @@ class Converter:
         faststart: bool = True,
         on_progress: ProgressCallback | None = None,
         probe: ProbeResult | None = None,
-        protected_mp4: bool = False,
+        protected_video: bool = False,
     ) -> ConvertResult:
         """Привести кодеки к контейнеру, при необходимости изменив размер.
 
         Это отдельная операция от обычного remux: несовместимый H.264/MP3
         нельзя сначала записать в WebM, а затем исправить. Исходник приходит
         в промежуточном MKV, видео и звук перекодируются только когда этого
-        требует контейнер. Известные битрейты сохраняются. Для `protected_mp4`
-        программный энкодер пишет во временный каталог задачи.
+        требует контейнер. Известные битрейты сохраняются. При `protected_video`
+        программное кодирование поддерживаемых форматов изолируется в каталоге задачи.
         """
         if not source.is_file():
             return ConvertResult(False, error=missing_file(source))
@@ -546,8 +547,9 @@ class Converter:
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         stage = "Преобразование контейнера"
-        if protected_mp4 and target == "mp4" and (encoder == "libx264" or (not encoder and transcode_audio)):
-            result = self._ffmpeg.run_mp4_encode(
+        software_encode = encoder in ("libx264", "libvpx-vp9") or (not encoder and transcode_audio)
+        if protected_video and target in VIDEO_MUXER_FOR_FORMAT and software_encode:
+            result = self._ffmpeg.run_video_file(
                 args, source=source, output=output_path, duration=probe.duration,
                 stage=stage, on_progress=on_progress,
             )
@@ -561,6 +563,7 @@ class Converter:
             and not result.success
             and not result.no_space
             and encoder
+            and target != "webm"
             and not self._detector.is_software(encoder)
         ):
             log.warning(CPU_FALLBACK_NOTE)
@@ -576,7 +579,7 @@ class Converter:
                 faststart=faststart,
                 on_progress=on_progress,
                 probe=probe,
-                protected_mp4=protected_mp4,
+                protected_video=protected_video,
             )
         return ConvertResult.of(result, output_path, warning=warning)
 
