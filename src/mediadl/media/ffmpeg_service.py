@@ -161,6 +161,29 @@ class FFmpegService:
 
     # ------------------------------------------------------------ выполнение
 
+    def run_mp4_encode(
+        self, args: list[str], *, source: Path, output: Path, duration: float,
+        stage: str, on_progress: ProgressCallback | None,
+    ) -> FFmpegResult:
+        """Encode with one allowed input and publish from the task's staging directory."""
+        with tempfile.TemporaryDirectory(dir=output.parent) as folder:
+            staged = Path(folder) / output.name
+            available = paths.free_space_bytes(staged.parent)
+            if available <= 0:
+                return FFmpegResult(False, None, "Недостаточно места для кодирования видео", -errno.ENOSPC)
+            result = self.run(
+                [*args[:-1], str(staged)], duration=duration, stage=stage,
+                on_progress=on_progress, output_path=staged, encode_source=source,
+                encode_cpu_seconds=processes.media_encoding_cpu_budget(duration),
+                maximum_output_bytes=min(available, (1 << 63) - 1),
+            )
+            if not result.success:
+                return result
+            if self.cancelled:
+                return FFmpegResult(False, None, cancelled=True, returncode=-1)
+            staged.replace(output)
+            return replace(result, output_path=output)
+
     def run_audio_file(
         self, args: list[str], *, source: Path, output: Path, duration: float,
         on_progress: ProgressCallback | None, expected_output_bytes: int | None,
@@ -493,6 +516,10 @@ class FFmpegService:
             codecs = {"-c:a": ("copy", "alac", *AUDIO_CODEC_FOR_FORMAT.values())}
         elif encoding:
             codecs.update({"-c:v": ("h264_amf",) if amf else ("libx264", "copy"), "-c:a": ("copy", "aac")})
+            if "-an" in args:
+                if args.count("-an") != 1 or "-c:a" in args:
+                    raise ValueError("Protected video without audio must not select an audio codec")
+                del codecs["-c:a"]
         if softsub:
             codecs["-c:s"] = ("mov_text",)
         elif "-c:s" in args:
@@ -503,7 +530,9 @@ class FFmpegService:
         ):
             raise ValueError("The requested codecs do not match the protected file policy")
         encode_video = not audio_only and args[args.index("-c:v") + 1] == "libx264"
-        if encoding and not (audio_only or encode_video or amf) and args[args.index("-c:a") + 1] != "aac":
+        if encoding and not (audio_only or encode_video or amf) and (
+            "-c:a" not in codecs or args[args.index("-c:a") + 1] != "aac"
+        ):
             raise ValueError("Protected encoding requires a video or audio encoder")
         rewritten = ["-filter_threads", "2"] if encode_video else []
         if amf:

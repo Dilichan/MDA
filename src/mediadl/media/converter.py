@@ -449,13 +449,15 @@ class Converter:
         faststart: bool = True,
         on_progress: ProgressCallback | None = None,
         probe: ProbeResult | None = None,
+        protected_mp4: bool = False,
     ) -> ConvertResult:
         """Привести кодеки к контейнеру, при необходимости изменив размер.
 
         Это отдельная операция от обычного remux: несовместимый H.264/MP3
         нельзя сначала записать в WebM, а затем исправить. Исходник приходит
         в промежуточном MKV, видео и звук перекодируются только когда этого
-        требует контейнер. Известные битрейты сохраняются.
+        требует контейнер. Известные битрейты сохраняются. Для `protected_mp4`
+        программный энкодер пишет во временный каталог задачи.
         """
         if not source.is_file():
             return ConvertResult(False, error=missing_file(source))
@@ -543,13 +545,17 @@ class Converter:
         args.append(str(output_path))
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
-        result = self._ffmpeg.run(
-            args,
-            duration=probe.duration,
-            stage="Преобразование контейнера",
-            on_progress=on_progress,
-            output_path=output_path,
-        )
+        stage = "Преобразование контейнера"
+        if protected_mp4 and target == "mp4" and (encoder == "libx264" or (not encoder and transcode_audio)):
+            result = self._ffmpeg.run_mp4_encode(
+                args, source=source, output=output_path, duration=probe.duration,
+                stage=stage, on_progress=on_progress,
+            )
+        else:
+            result = self._ffmpeg.run(
+                args, duration=probe.duration, stage=stage,
+                on_progress=on_progress, output_path=output_path,
+            )
         if (
             not result.cancelled
             and not result.success
@@ -570,6 +576,7 @@ class Converter:
                 faststart=faststart,
                 on_progress=on_progress,
                 probe=probe,
+                protected_mp4=protected_mp4,
             )
         return ConvertResult.of(result, output_path, warning=warning)
 
