@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@decky/api':
-        specifier: ~1.1.3
-        version: 1.1.3
+        specifier: ~1.2.0
+        version: 1.2.0
       react-icons:
         specifier: ^5.3.0
         version: 5.7.0(react@19.3.0)
@@ -19,8 +19,8 @@ importers:
         version: 2.9.1
     devDependencies:
       '@decky/ui':
-        specifier: ^4.16.5
-        version: 4.16.5
+        specifier: ^5.0.4
+        version: 5.0.4
       '@rollup/plugin-commonjs':
         specifier: ^29.1.2
         version: 29.1.2(rollup@5.2.1)
@@ -35,7 +35,7 @@ importers:
         version: 6.1.0(rollup@5.2.1)
       '@rollup/plugin-typescript':
         specifier: ^12.4.0
-        version: 12.4.0(rollup@5.2.1)(tslib@2.9.1)(typescript@6.0.3)
+        version: 12.4.0(rollup@5.2.1)(tslib@2.9.1)(typescript@7.1.2)
       '@rollup/rollup-linux-x64-musl':
         specifier: 5.2.1
         version: 5.2.1
@@ -58,19 +58,19 @@ importers:
         specifier: ^1.1.1
         version: 1.1.1(rollup@5.2.1)
       typescript:
-        specifier: 6.0.3
-        version: 6.0.3
+        specifier: 7.1.2
+        version: 7.1.2
       typescript-native:
         specifier: npm:typescript@7.1.2
         version: typescript@7.1.2
 
 packages:
 
-  '@decky/api@1.1.3':
-    resolution: {integrity: sha512-XsPCZxfxk5I1UtylIUN3qaWQI31siQbKfbLIskkI5innEatY1m4NQqBv/6hwPaO9mKMbdqYpnh5PSJDeMEOOBA==}
+  '@decky/api@1.2.0':
+    resolution: {integrity: sha512-QT+kayqA32YQQNgGwqqoRZ2iAfmdyYa9BgCtpGojyPn/QdhGxG9Lu4+EVek9ZI2CC7ppWgvsoh+sOe1Hodzg4w==}
 
-  '@decky/ui@4.16.5':
-    resolution: {integrity: sha512-3vefJUGf5eXW27H+TyU2seWQzJZB/I3/PJUNG6LfwNdvbjv6jCSAXkK+4A3ICT4c2BWjCVe+tZZf7JUq+ZDcfw==}
+  '@decky/ui@5.0.4':
+    resolution: {integrity: sha512-DAqNvxRCJRVymSIjSXoods3JO/H0d2o8+Xe9FP8GWvlXaoOUrkHs7mI2tpa5/tmrwTMIEnw5hFTNpzUMc2trgQ==}
 
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
@@ -519,11 +519,6 @@ packages:
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
-  typescript@6.0.3:
-    resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
-    engines: {node: '>=14.17'}
-    hasBin: true
-
   typescript@7.1.2:
     resolution: {integrity: sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog==}
     engines: {node: '>=16.20.0'}
@@ -534,9 +529,11 @@ packages:
 
 snapshots:
 
-  '@decky/api@1.1.3': {}
+  '@decky/api@1.2.0':
+    dependencies:
+      '@decky/ui': 5.0.4
 
-  '@decky/ui@4.16.5': {}
+  '@decky/ui@5.0.4': {}
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
@@ -575,11 +572,11 @@ snapshots:
     optionalDependencies:
       rollup: 5.2.1
 
-  '@rollup/plugin-typescript@12.4.0(rollup@5.2.1)(tslib@2.9.1)(typescript@6.0.3)':
+  '@rollup/plugin-typescript@12.4.0(rollup@5.2.1)(tslib@2.9.1)(typescript@7.1.2)':
     dependencies:
       '@rollup/pluginutils': 5.6.1(rollup@5.2.1)
       resolve: 1.22.14
-      typescript: 6.0.3
+      typescript: 7.1.2
     optionalDependencies:
       rollup: 5.2.1
       tslib: 2.9.1
@@ -870,8 +867,6 @@ snapshots:
   supports-preserve-symlinks-flag@1.0.0: {}
 
   tslib@2.9.1: {}
-
-  typescript@6.0.3: {}
 
   typescript@7.1.2:
     optionalDependencies:
