@@ -1,0 +1,83 @@
+{
+  "name": "брутализм",
+  "title": "Брутализм",
+  "author": "MDA",
+  "description": "Без скруглений и теней: жирные рамки, тяжёлый текст, мгновенные переходы",
+  "colors": {
+    "accent": "#FF3B00",
+    "accentForeground": "#FFFFFF",
+    "accentPresets": [
+      {
+        "value": "#FF3B00",
+        "label": "Сигнальный"
+      },
+      {
+        "value": "#0033FF",
+        "label": "Ультрамарин"
+      },
+      {
+        "value": "#00A000",
+        "label": "Зелёный"
+      },
+      {
+        "value": "#000000",
+        "label": "Чёрный"
+      }
+    ],
+    "light": {
+      "background": "#FFFFFF",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#F0F0F0",
+      "surfaceHover": "#E4E4E4",
+      "elevated": "#FFFFFF",
+      "border": "#000000",
+      "borderStrong": "#000000",
+      "text": "#000000",
+      "textMuted": "#3A3A3A",
+      "textFaint": "#6E6E6E",
+      "success": "#007A00",
+      "warning": "#B36B00",
+      "danger": "#D00000",
+      "info": "#0033FF"
+    },
+    "dark": {
+      "background": "#000000",
+      "surface": "#0A0A0A",
+      "surfaceAlt": "#141414",
+      "surfaceHover": "#1F1F1F",
+      "elevated": "#0A0A0A",
+      "border": "#FFFFFF",
+      "borderStrong": "#FFFFFF",
+      "text": "#FFFFFF",
+      "textMuted": "#C8C8C8",
+      "textFaint": "#8F8F8F",
+      "success": "#00E000",
+      "warning": "#FFB000",
+      "danger": "#FF4040",
+      "info": "#4D7CFF"
+    }
+  },
+  "type": {
+    "weightRegular": 500,
+    "weightMedium": 700,
+    "weightBold": 800
+  },
+  "metrics": {
+    "radiusSmall": 0,
+    "radius": 0,
+    "radiusLarge": 0,
+    "radiusPill": 0,
+    "borderWidth": 2
+  },
+  "shadow": {
+    "blur": 0.0,
+    "offsetY": 0,
+    "opacityDark": 0.0,
+    "opacityLight": 0.0
+  },
+  "motion": {
+    "fast": 0,
+    "normal": 0,
+    "slow": 0
+  }
+}

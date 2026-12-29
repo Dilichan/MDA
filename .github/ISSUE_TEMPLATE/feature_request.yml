@@ -1,0 +1,28 @@
+name: Предложить улучшение
+description: Новый сценарий или улучшение интерфейса MDA
+title: "[Идея]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Раздел
+      options: [Совместный просмотр, Серверы, Плеер, Загрузки, Конвертер, Настройки, Linux и SteamOS, Другое]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какую проблему пользователя это решает?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Предлагаемое поведение
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Обходной путь сейчас

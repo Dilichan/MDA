@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Уязвимость безопасности
+    url: https://github.com/Dilichan/MDA/security/advisories/new
+    about: Отправьте сведения приватно, не создавая публичный issue.

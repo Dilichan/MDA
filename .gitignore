@@ -1,0 +1,66 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+/Windows/work/
+/linux/work/
+# Скрипты сборки AppImage — исходники, а не результат сборки.
+!/linux/build/
+dist/
+node_modules/
+
+# Готовые файлы лежат в платформенных каталогах builds/.
+/Windows/builds/
+/linux/builds/
+
+# Прежняя раскладка до 1.22.1.116: не возвращать артефакты в корень.
+/MDA-Setup-*.exe
+/MDA.exe
+
+# Сборки прежнего имени приложения — чтобы старый файл в корне не всплывал.
+/MediaDownloader-Setup-*.exe
+/MediaDownloader.exe
+/MDA-Windows-*-Linux-*.AppImage
+/MDA-Windows-*-Linux-*.run
+
+# Номер сборки подставляется скриптом build.ps1 при каждой сборке.
+src/mediadl/_build.py
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+*.spec.bak
+# Компоненты для установщика: около 290 МБ, в git им не место.
+# Кладутся скриптом scripts/fetch_components.ps1 при сборке.
+vendor/
+# То же для Linux-сборки: кладёт linux/fetch_components.py.
+vendor-linux/
+*.log
+*.db
+*.db-journal
+cookies.txt
+
+# Исходный ролик владельца; сжатая тестовая копия отслеживается в tests/media/.
+/Vidio test/
+
+# Локальные секреты разработчика: репозиторий пишется как открытый
+# (CLAUDE.md, «Репозиторий пишется как открытый»). Пароли, ключи и
+# адреса своих серверов — только здесь, не в отслеживаемых файлах.
+.env
+.env.*
+*.local.json
+*.local.toml
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.sqlite3
+.idea/
+.vscode/

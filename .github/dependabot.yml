@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule: { interval: weekly }
+    # Отдельная запись ниже отвечает за сервер. Без исключения Dependabot
+    # открывает два конфликтующих PR на одни requirements-файлы.
+    exclude-paths: ["server/**"]
+    groups:
+      python-runtime: { patterns: ["*"] }
+  - package-ecosystem: pip
+    directory: "/server"
+    schedule: { interval: weekly }
+    groups:
+      room-server: { patterns: ["*"] }
+  - package-ecosystem: npm
+    directory: "/linux/decky"
+    schedule: { interval: weekly }
+    groups:
+      decky: { patterns: ["*"] }
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: weekly }
+    groups:
+      workflow-actions: { patterns: ["*"] }

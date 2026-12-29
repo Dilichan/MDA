@@ -1,0 +1,83 @@
+{
+  "name": "неон",
+  "title": "Неон",
+  "author": "MDA",
+  "description": "Тёмная с кислотным акцентом: крупные скругления и глубокая тень",
+  "colors": {
+    "accent": "#00E5A0",
+    "accentForeground": "#04120C",
+    "accentPresets": [
+      {
+        "value": "#00E5A0",
+        "label": "Мята"
+      },
+      {
+        "value": "#FF2D95",
+        "label": "Фуксия"
+      },
+      {
+        "value": "#00C2FF",
+        "label": "Лазурь"
+      },
+      {
+        "value": "#C77DFF",
+        "label": "Сирень"
+      }
+    ],
+    "dark": {
+      "background": "#06070D",
+      "surface": "#0D1018",
+      "surfaceAlt": "#141926",
+      "surfaceHover": "#1B2233",
+      "elevated": "#111726",
+      "border": "#1F2738",
+      "borderStrong": "#33405C",
+      "text": "#E6F2FF",
+      "textMuted": "#8FA3C0",
+      "textFaint": "#5C6E8A",
+      "success": "#00E5A0",
+      "warning": "#FFC300",
+      "danger": "#FF4D6D",
+      "info": "#00C2FF"
+    },
+    "light": {
+      "background": "#EEF2FA",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#E3E9F5",
+      "surfaceHover": "#D7E0F0",
+      "elevated": "#FFFFFF",
+      "border": "#CBD5E8",
+      "borderStrong": "#9FB0CC",
+      "text": "#0B1020",
+      "textMuted": "#4A5878",
+      "textFaint": "#7C89A5",
+      "success": "#00875A",
+      "warning": "#B37700",
+      "danger": "#C9184A",
+      "info": "#0077B6"
+    }
+  },
+  "type": {
+    "large": 17,
+    "title": 22,
+    "display": 30
+  },
+  "metrics": {
+    "radiusSmall": 10,
+    "radius": 18,
+    "radiusLarge": 26,
+    "controlHeight": 42,
+    "sidebarWidth": 232
+  },
+  "shadow": {
+    "blur": 0.9,
+    "offsetY": 6,
+    "opacityDark": 0.75,
+    "opacityLight": 0.22
+  },
+  "motion": {
+    "fast": 90,
+    "normal": 150,
+    "slow": 240
+  }
+}

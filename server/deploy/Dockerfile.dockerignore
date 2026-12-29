@@ -1,0 +1,9 @@
+**
+!requirements.txt
+!app/
+!app/**
+!deploy/
+!deploy/Dockerfile
+!deploy/runtime.py
+**/__pycache__
+**/*.pyc

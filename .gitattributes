@@ -1,0 +1,18 @@
+# В репозитории хранятся LF, в рабочей копии Windows — как удобно инструментам.
+* text=auto eol=lf
+
+# PowerShell и пакетные файлы Windows требуют CRLF.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Inno Setup корректно читает только CRLF.
+*.iss text eol=crlf
+
+# Бинарные ресурсы не трогать.
+*.ico binary
+*.png binary
+*.jpg binary
+*.exe binary
+*.zip binary
+*.db  binary

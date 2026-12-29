@@ -1,0 +1,123 @@
+name: Проверки
+
+# Установщик здесь не собирается. Его собирает `scripts/build.ps1` на
+# машине разработчика, и проверяет он строже: кроме тестов там живые
+# проверки интерфейса, запуск собранного приложения и второй запуск с
+# передачей окна. Повторять это на чужом runner'е значит поддерживать
+# вторую, более хрупкую сборку: она тянула 383 МБ компонентов на каждый
+# запуск и запускала настоящее окно приложения в машине без экрана.
+#
+# Остаётся то, ради чего CI и нужен: за минуту сказать, что коммит
+# сломан. Ни один шаг здесь ничего не публикует и не требует прав на
+# запись — отсюда `contents: read`.
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Проверки качества
+    runs-on: windows-latest
+    env:
+      # Windows runner иначе выбирает cp1252 и падает при печати русских
+      # результатов проверок, хотя сами проверки уже успешно завершились.
+      PYTHONUTF8: "1"
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Установка Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Установка зависимостей
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          pip install -r server/requirements-dev.txt
+
+      - name: Ruff
+        run: ruff check .
+
+      - name: Mypy
+        run: mypy src
+
+      - name: Соглашения проекта
+        run: python scripts/check_conventions.py
+
+      - name: Карта кода актуальна
+        run: python scripts/index_code.py --check
+
+      - name: Pytest
+        run: pytest -q
+        env:
+          QT_QPA_PLATFORM: offscreen
+
+      - name: Сервер комнат
+        working-directory: server
+        run: |
+          pip install -r requirements-dev.txt
+          pytest -q
+
+  linux:
+    name: Linux — общая логика
+    runs-on: ubuntu-latest
+    env:
+      PYTHONUTF8: "1"
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Установка Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Системные библиотеки Qt
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 \
+            libfontconfig1 libdbus-1-3 libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
+            libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
+            libxcb-xinerama0 libxcb-xkb1 libxrender1 libxi6 libsm6 libice6 \
+            libmpv2 ffmpeg libxtst6 libxext6 libx11-6 fonts-dejavu-core fonts-cantarell nginx
+      - name: Установка зависимостей
+        run: |
+          pip install -e ".[dev]"
+          pip install -r server/requirements-dev.txt
+      - name: Закреплённый FFmpeg для интеграций
+        run: |
+          python - <<'PY'
+          from linux.fetch_components import VENDOR, install, linux_components, remember
+          item = next(item for item in linux_components() if item["name"] == "ffmpeg")
+          VENDOR.mkdir(exist_ok=True)
+          if not install(item, VENDOR):
+              raise SystemExit("Не удалось подготовить проверенный FFmpeg")
+          remember(item, VENDOR)
+          PY
+      - name: Автоматические тесты под Linux
+        run: xvfb-run -a pytest -q tests/unit tests/regression tests/integration
+
+  decky:
+    name: SteamOS — плагин Decky
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Проверка и сборка Decky
+        working-directory: linux/decky
+        run: |
+          corepack enable
+          corepack pnpm@9.15.9 install --frozen-lockfile
+          corepack pnpm@9.15.9 run typecheck
+          corepack pnpm@9.15.9 run build

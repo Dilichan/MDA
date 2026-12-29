@@ -1,0 +1,173 @@
+{
+  "_комментарий": [
+    "Внешние компоненты, которые входят в установщик.",
+    "",
+    "В git они не хранятся: вместе около 400 МБ. Скрипт",
+    "scripts/fetch_components.ps1 кладёт их в vendor/ по этому описанию.",
+    "",
+    "Версии закреплены, но не заморожены. Сборка спрашивает у источника,",
+    "нет ли свежее, и принимает выпуск только с SHA-256 издателя. Так",
+    "установщик всегда несёт проверенные компоненты — человеку не нужно",
+    "ничего доскачивать, и он может ставить приложение офлайн.",
+    "",
+    "Закрепление при этом остаётся: собранное описано здесь и лежит в git,",
+    "поэтому сборка повторяема, а изменение компонента видно в истории.",
+    "",
+    "Где искать свежее, сказано в поле «свежее» у каждого компонента.",
+    "Ключ -Fresh спрашивает и обновляет, -Update принимает новую сумму",
+    "для вручную изменённой версии.",
+    "",
+    "Поле «destination» — каталог внутри собранного приложения (_internal),",
+    "куда компонент ложится: там его ищет utils/paths. Сборка, spec",
+    "PyInstaller и стенды читают файлы отсюда, своих списков у них нет.",
+    "",
+    "Раздел linux — те же компоненты для Linux-сборки (AppImage). Их кладёт",
+    "linux/fetch_components.py в vendor-linux/: Windows-файлы из vendor/",
+    "Linux не годятся. Windows-сборка этот раздел не читает. Проигрыватель",
+    "для Linux собирается своим образом (linux/mpv/) и закреплён так же,",
+    "как на Windows."
+  ],
+  "components": [
+    {
+      "name": "ffmpeg",
+      "startup": "required",
+      "title": "FFmpeg",
+      "version": "9.0.2",
+      "url": "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-essentials_build.zip",
+      "sha256": "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba",
+      "archive": "zip",
+      "files": [
+        {
+          "name": "ffmpeg.exe",
+          "target": "ffmpeg/ffmpeg.exe"
+        },
+        {
+          "name": "ffprobe.exe",
+          "target": "ffmpeg/ffprobe.exe"
+        }
+      ],
+      "свежее": {
+        "вид": "gyan",
+        "версия": "https://www.gyan.dev/ffmpeg/builds/release-version",
+        "адрес": "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-{версия}-essentials_build.zip"
+      },
+      "destination": "ffmpeg"
+    },
+    {
+      "name": "mpv",
+      "startup": "required",
+      "title": "Проигрыватель libmpv",
+      "version": "2026-09-24-2a4eb8067c",
+      "url": "https://github.com/zhongfly/mpv-winbuild/releases/download/2026-09-24-2a4eb8067c/mpv-dev-lgpl-x86_64-20260924-git-2a4eb8067c.7z",
+      "sha256": "f89c6195e13bfce3e8c0cc5d7f5d889ebdcf12184a41c8288360f5acd1e7306c",
+      "archive": "7z",
+      "files": [
+        {
+          "name": "libmpv-2.dll",
+          "target": "mpv/libmpv-2.dll"
+        }
+      ],
+      "закреплён": "Ночные сборки zhongfly/mpv-winbuild с 27.09.2026 роняли процесс проигрывателя в USER32.dll, и проверка годности этого не видит. Проигрыватель меняется только новой сборкой приложения после живых проверок.",
+      "destination": "."
+    },
+    {
+      "name": "deno",
+      "startup": "background",
+      "title": "JavaScript runtime Deno",
+      "version": "v2.9.7",
+      "url": "https://github.com/denoland/deno/releases/download/v2.9.7/deno-x86_64-pc-windows-msvc.zip",
+      "sha256": "a0c3101b4158d1dfb7d6a78a7bf0f3de80c96bb423c152beec8beb22786f2238",
+      "archive": "zip",
+      "files": [
+        {
+          "name": "deno.exe",
+          "target": "deno/deno.exe"
+        }
+      ],
+      "свежее": {
+        "вид": "github",
+        "хранилище": "denoland/deno",
+        "файл": "deno-x86_64-pc-windows-msvc.zip"
+      },
+      "destination": "deno"
+    },
+    {
+      "name": "yt-dlp",
+      "startup": "required",
+      "title": "yt-dlp",
+      "version": "2026.10.21",
+      "url": "https://github.com/Dilichan/MDA/releases/download/yt-dlp-2026.10.21-mda1/yt-dlp.exe",
+      "sha256": "7a5302dd1139952a3c89324660246583ef7556612cd4cbe2a3dc469fec623637",
+      "size": 18701727,
+      "archive": "file",
+      "files": [
+        {
+          "name": "yt-dlp.exe",
+          "target": "yt-dlp/yt-dlp.exe"
+        }
+      ],
+      "distribution": "MDA-security1",
+      "закреплён": "Проверенная сборка upstream с исправленным Brotli и без optional curl_cffi. Меняется выпуском MDA; старые автоматические обновления удаляются существующей pinned-политикой.",
+      "destination": "yt-dlp"
+    }
+  ],
+  "linux": [
+    {
+      "name": "ffmpeg",
+      "startup": "required",
+      "title": "FFmpeg",
+      "version": "9.0.2",
+      "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-09-30-13-08/ffmpeg-n9.0.2-17-g2a571b6068-linux64-gpl-9.0.tar.xz",
+      "sha256": "68ee646831adaae2495618346f3bba94ff207ff83bbd34d643e7004730d66269",
+      "size": 151017172,
+      "archive": "tar.xz",
+      "files": [
+        {
+          "name": "ffmpeg",
+          "target": "ffmpeg/ffmpeg"
+        },
+        {
+          "name": "ffprobe",
+          "target": "ffmpeg/ffprobe"
+        }
+      ],
+      "destination": "ffmpeg"
+    },
+    {
+      "name": "deno",
+      "startup": "background",
+      "title": "JavaScript runtime Deno",
+      "version": "v2.9.7",
+      "url": "https://github.com/denoland/deno/releases/download/v2.9.7/deno-x86_64-unknown-linux-gnu.zip",
+      "sha256": "c6527f24f4b16031d3ae4fa9f658d5f11534c8d84ce7dc8502420280919c3490",
+      "size": 41596794,
+      "archive": "zip",
+      "files": [
+        {
+          "name": "deno",
+          "target": "deno/deno"
+        }
+      ],
+      "destination": "deno"
+    },
+    {
+      "name": "yt-dlp",
+      "startup": "required",
+      "title": "yt-dlp",
+      "version": "2026.10.21",
+      "url": "https://github.com/Dilichan/MDA/releases/download/yt-dlp-2026.10.21-mda1/yt-dlp_linux",
+      "sha256": "36ce5f8e4eb010b343977026a7dbeb5c45926d4a4a02aa0eb62323c6a7e35f0e",
+      "size": 25370528,
+      "archive": "file",
+      "files": [
+        {
+          "name": "yt-dlp_linux",
+          "target": "yt-dlp/yt-dlp"
+        }
+      ],
+      "distribution": "MDA-security1",
+      "закреплён": "Проверенная сборка upstream с исправленным Brotli и без optional curl_cffi. Меняется выпуском MDA; старые автоматические обновления удаляются существующей pinned-политикой.",
+      "destination": "yt-dlp"
+    }
+  ]
+}

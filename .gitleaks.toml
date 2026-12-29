@@ -1,0 +1,21 @@
+title = "MDA secret scanning"
+minVersion = "v8.25.0"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Deterministic protocol and log-redaction values used by tests"
+regexTarget = "secret"
+regexes = [
+  '''^0123456789abcdef$''',
+  '''^fedcba9876543210$''',
+  '''^eyJhbGciOiJIUzI1NiJ9$''',
+]
+
+[[allowlists]]
+description = "Fixed strings asserted absent by the handoff log redaction test"
+condition = "AND"
+paths = ['''^tests/unit/test_handoff_regressions\.py$''']
+regexTarget = "line"
+regexes = ['''^\s*for secret in \("exception-secret", "private-capability", "url-secret", "header-secret-123456"\):$''']

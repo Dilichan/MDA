@@ -1,0 +1,11 @@
+{
+  "name": "MDA",
+  "author": "Dilichan",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": ["video", "watch-together", "downloads"],
+    "description": "MDA downloads and synchronized rooms in Steam Gaming Mode.",
+    "image": "https://raw.githubusercontent.com/Dilichan/MDA/main/app.png"
+  }
+}

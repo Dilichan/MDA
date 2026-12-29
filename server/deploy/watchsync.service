@@ -1,0 +1,25 @@
+[Unit]
+Description=MDA room server (Docker)
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+Type=simple
+UMask=0077
+WorkingDirectory=/opt/watchsync
+# Nonsecret metadata for trusted SSH owner and port picker.
+__METADATA__
+ExecStart=/opt/watchsync/deploy/docker.sh supervise
+ExecStop=/opt/watchsync/deploy/docker.sh stop
+Restart=always
+RestartSec=3
+TimeoutStartSec=150
+TimeoutStopSec=660
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Вход AppImage: запускает приложение, собранное PyInstaller. Путь к самому
+# файлу AppImage среда запуска кладёт в APPIMAGE — по нему приложение
+# пишет ярлыки (utils/paths.relaunch_command).
+here="$(dirname "$(readlink -f "$0")")"
+case "${ARGV0:-${APPIMAGE:-}}" in
+    *.run)
+        exec "$here/mda-installer.sh" "$@"
+        ;;
+esac
+exec "$here/usr/lib/mda/MDA" "$@"

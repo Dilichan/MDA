@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MDA
+Comment=Загрузка видео и совместный просмотр
+Exec=MDA
+Icon=mda
+Categories=AudioVideo;Video;
+Terminal=false

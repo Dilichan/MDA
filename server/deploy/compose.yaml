@@ -1,0 +1,35 @@
+services:
+  server:
+    image: ${MDA_IMAGE:?installer must select a built image}
+    container_name: mda-watchsync
+    labels:
+      xyz.mda.service: watchsync
+    user: ${MDA_UID:?}:${MDA_GID:?}
+    working_dir: /opt/watchsync
+    # Preserve host firewall/loopback semantics. Docker published ports bypass
+    # UFW; this service neither publishes ports nor changes Docker's firewall.
+    network_mode: host
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: "no" # systemd is the single restart owner
+    stop_grace_period: 10m
+    mem_limit: ${MDA_MEMORY_LIMIT:-128m}
+    cpus: ${MDA_CPU_LIMIT:-0.4}
+    pids_limit: ${MDA_PIDS_LIMIT:-64}
+    env_file:
+      - path: /etc/watchsync/server.env
+        format: raw
+    volumes:
+      - /var/lib/watchsync/uploads:/var/lib/watchsync/uploads
+      - /var/lib/watchsync/diagnostics:/var/lib/watchsync/diagnostics
+      - /var/lib/watchsync/analytics:/var/lib/watchsync/analytics
+      - /etc/watchsync/tls:/etc/watchsync/tls:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    logging:
+      driver: local
+      options:
+        max-size: "5m"
+        max-file: "3"

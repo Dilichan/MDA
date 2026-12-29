@@ -1,0 +1,198 @@
+{
+  "title": "Стандартный",
+  "author": "MDA",
+  "description": "Оформление по умолчанию: тёмная и светлая стороны, синий акцент.",
+  "colors": {
+    "accent": "#4F7CFF",
+    "accentForeground": "#FFFFFF",
+    "accentPresets": [
+      {
+        "value": "#4F7CFF",
+        "label": "Синий"
+      },
+      {
+        "value": "#7B61FF",
+        "label": "Фиолетовый"
+      },
+      {
+        "value": "#12A05C",
+        "label": "Зелёный"
+      },
+      {
+        "value": "#E8590C",
+        "label": "Оранжевый"
+      },
+      {
+        "value": "#D6336C",
+        "label": "Малиновый"
+      },
+      {
+        "value": "#0C8599",
+        "label": "Бирюзовый"
+      }
+    ],
+    "dark": {
+      "background": "#0F1115",
+      "surface": "#171A21",
+      "surfaceAlt": "#1E222B",
+      "surfaceHover": "#232833",
+      "elevated": "#1C202A",
+      "border": "#282D38",
+      "borderStrong": "#39404E",
+      "text": "#E8EBF1",
+      "textMuted": "#98A1B2",
+      "textFaint": "#6B7385",
+      "success": "#3FD68C",
+      "warning": "#F5B843",
+      "danger": "#FF6B6B",
+      "info": "#5AC8FA"
+    },
+    "light": {
+      "background": "#F4F6F9",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#EFF2F6",
+      "surfaceHover": "#E7EBF1",
+      "elevated": "#FFFFFF",
+      "border": "#E1E6ED",
+      "borderStrong": "#CBD3DE",
+      "text": "#161A22",
+      "textMuted": "#65708A",
+      "textFaint": "#939CB0",
+      "success": "#12A05C",
+      "warning": "#C97A0A",
+      "danger": "#DC3545",
+      "info": "#0C7FD1"
+    }
+  },
+  "fonts": {
+    "text": [
+      "Segoe UI Variable Text",
+      "Segoe UI Variable",
+      "Segoe UI",
+      "Arial",
+      "Noto Sans",
+      "DejaVu Sans",
+      "Liberation Sans",
+      "sans-serif"
+    ],
+    "display": [
+      "Segoe UI Variable Display",
+      "Segoe UI Variable",
+      "Segoe UI",
+      "Arial",
+      "Noto Sans",
+      "DejaVu Sans",
+      "Liberation Sans",
+      "sans-serif"
+    ],
+    "files": [],
+    "mono": [
+      "Cascadia Mono",
+      "Consolas",
+      "Courier New",
+      "Noto Sans Mono",
+      "DejaVu Sans Mono",
+      "Liberation Mono",
+      "monospace"
+    ]
+  },
+  "type": {
+    "tiny": 11,
+    "small": 12,
+    "body": 13,
+    "medium": 14,
+    "large": 16,
+    "title": 20,
+    "display": 26,
+    "weightRegular": 400,
+    "weightMedium": 500,
+    "weightBold": 600
+  },
+  "metrics": {
+    "spacingTiny": 4,
+    "spacingSmall": 8,
+    "spacing": 12,
+    "spacingLarge": 18,
+    "spacingHuge": 28,
+    "radiusSmall": 6,
+    "radius": 10,
+    "radiusLarge": 14,
+    "radiusPill": 999,
+    "controlHeight": 38,
+    "controlHeightLarge": 46,
+    "sidebarWidth": 216,
+    "sidebarCollapsed": 64,
+    "iconSize": 16,
+    "borderWidth": 1
+  },
+  "shadow": {
+    "blur": 0.55,
+    "offsetY": 3,
+    "opacityDark": 0.5,
+    "opacityLight": 0.16
+  },
+  "motion": {
+    "fast": 120,
+    "normal": 200,
+    "slow": 320
+  },
+  "icons": {
+    "font": [
+      "Material Symbols Outlined"
+    ],
+    "recolor": true,
+    "glyphs": {
+      "home": "\ue9b2",
+      "queue": "\ue03c",
+      "history": "\ue8b3",
+      "settings": "\ue8b8",
+      "converter": "\uea18",
+      "rooms": "\uea21",
+      "paste": "\ue14f",
+      "clear": "\ue14a",
+      "cancel": "\ue5cd",
+      "download": "\uf090",
+      "play": "\ue037",
+      "pause": "\ue034",
+      "stop": "\ue047",
+      "retry": "\ue042",
+      "remove": "\ue92e",
+      "folder": "\ue2c7",
+      "openFile": "\ueaf3",
+      "copy": "\ue14d",
+      "search": "\uef7a",
+      "add": "\ue145",
+      "check": "\ue668",
+      "chevron": "\ue5cf",
+      "chevronUp": "\ue5ce",
+      "back": "\ue5c4",
+      "forward": "\ue5c8",
+      "more": "\ue5d3",
+      "filter": "\ue152",
+      "refresh": "\ue5d5",
+      "save": "\ue161",
+      "importIcon": "\ue9fc",
+      "edit": "\uf097",
+      "seekBack": "\ue059",
+      "seekForward": "\ue056",
+      "video": "\ue404",
+      "audio": "\ue405",
+      "subtitles": "\ue048",
+      "link": "\ue250",
+      "info": "\ue88e",
+      "warning": "\uf083",
+      "error": "\uf8b6",
+      "success": "\uf0be",
+      "light": "\ue518",
+      "darkMode": "\ue51c",
+      "lock": "\ue899",
+      "network": "\ue63e",
+      "speed": "\ue9e4",
+      "playlist": "\ue05f",
+      "clock": "\uefd6",
+      "image": "\ue3f4",
+      "dragDrop": "\ue945",
+      "app": "\ue5c3"
+    }
+  }
+}

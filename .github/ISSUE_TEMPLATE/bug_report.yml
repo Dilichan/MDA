@@ -1,0 +1,56 @@
+name: Сообщить об ошибке
+description: Воспроизводимая неисправность MDA
+title: "[Ошибка]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Для уязвимостей используйте Security → Report a vulnerability, а не публичный issue."
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Платформа
+      options: [Windows, Linux, SteamOS, Сервер комнат]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Полная версия и номер сборки
+      placeholder: "Например: 1.23.0 (сборка 117)"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги воспроизведения
+      description: Не прикладывайте cookies, токены, адрес сервера и личные данные.
+      placeholder: "1. …\n2. …\n3. …"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ожидаемое поведение
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Фактическое поведение
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Очищенный журнал или снимки
+      description: Перед отправкой удалите приватные URL, имена файлов и данные пользователя.
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Проверка
+      options:
+        - label: Я проверил последнюю доступную версию.
+          required: true
+        - label: Я удалил из материалов секреты и личные данные.
+          required: true

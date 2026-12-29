@@ -1,0 +1,83 @@
+{
+  "name": "бумага",
+  "title": "Бумага",
+  "author": "MDA",
+  "description": "Светлая и тёплая: мягкие скругления, тонкие рамки, лёгкий текст",
+  "colors": {
+    "accent": "#B45309",
+    "accentForeground": "#FFFBF5",
+    "accentPresets": [
+      {
+        "value": "#B45309",
+        "label": "Охра"
+      },
+      {
+        "value": "#7C2D12",
+        "label": "Кирпич"
+      },
+      {
+        "value": "#3F6212",
+        "label": "Оливка"
+      },
+      {
+        "value": "#1E5F74",
+        "label": "Море"
+      }
+    ],
+    "light": {
+      "background": "#F7F3EC",
+      "surface": "#FFFDF8",
+      "surfaceAlt": "#F1EADF",
+      "surfaceHover": "#EDE4D6",
+      "elevated": "#FFFFFF",
+      "border": "#E0D5C3",
+      "borderStrong": "#C9B99F",
+      "text": "#2B2118",
+      "textMuted": "#6B5C4A",
+      "textFaint": "#9A8A76",
+      "success": "#3F6212",
+      "warning": "#B45309",
+      "danger": "#B91C1C",
+      "info": "#1E5F74"
+    },
+    "dark": {
+      "background": "#1C1814",
+      "surface": "#252019",
+      "surfaceAlt": "#2E2820",
+      "surfaceHover": "#38301F",
+      "elevated": "#2A241C",
+      "border": "#3D352A",
+      "borderStrong": "#584C3C",
+      "text": "#F2EADD",
+      "textMuted": "#BCAE9A",
+      "textFaint": "#8B7F6D",
+      "success": "#84CC16",
+      "warning": "#F59E0B",
+      "danger": "#F87171",
+      "info": "#38BDF8"
+    }
+  },
+  "type": {
+    "weightRegular": 300,
+    "weightMedium": 400,
+    "weightBold": 500
+  },
+  "metrics": {
+    "radiusSmall": 10,
+    "radius": 16,
+    "radiusLarge": 22,
+    "spacing": 14,
+    "spacingLarge": 22
+  },
+  "shadow": {
+    "blur": 0.35,
+    "offsetY": 2,
+    "opacityDark": 0.35,
+    "opacityLight": 0.1
+  },
+  "motion": {
+    "fast": 160,
+    "normal": 260,
+    "slow": 420
+  }
+}

@@ -1,0 +1,136 @@
+[build-system]
+requires = ["setuptools>=84.2.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mda"
+dynamic = ["version"]
+description = "Настольное приложение для скачивания видео и аудио из социальных сетей и видеохостингов"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Dilichan" }]
+keywords = ["video", "audio", "yt-dlp", "watch-party", "pyside6", "steamos"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Win32 (MS Windows)",
+    "Environment :: X11 Applications :: Qt",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Video",
+]
+
+dependencies = [
+    "PySide6>=6.12.1,<6.13",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "platformdirs>=4.15.1",
+    "psutil>=7.2.2,<8",
+    # SSH: приложение ставит сервер комнат на VPS пользователя. Системный
+    # ssh.exe не годится — он не принимает пароль без терминала, а писать
+    # пароль во временный файл ради обхода хуже любой зависимости.
+    "paramiko>=5.1.0",
+    "dbus-next>=0.2.3,<0.3; sys_platform == 'linux'",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-qt>=4.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+    "mypy>=2.5.0",
+    "pyinstaller>=6.22.3",
+    "types-requests",
+]
+
+[project.gui-scripts]
+mda = "mediadl.app.main:main"
+
+[project.urls]
+Homepage = "https://github.com/Dilichan/MDA"
+Issues = "https://github.com/Dilichan/MDA/issues"
+Releases = "https://github.com/Dilichan/MDA/releases"
+
+[tool.setuptools.dynamic]
+version = { attr = "mediadl.__version__" }
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"mediadl.resources" = ["**/*"]
+"mediadl.ui" = ["qml/**/*.qml", "qml/**/qmldir"]
+
+# ---------------------------------------------------------------- ruff
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+exclude = ["build", "dist", "vendor", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "RUF", "PTH", "ARG", "TID"]
+ignore = [
+    "E501",    # длину строк контролирует форматтер
+    "N802",    # Qt-слоты и свойства используют camelCase
+    "N815",
+    "RUF001",  # кириллица в строках — это нормально
+    "RUF002",
+    "RUF003",
+    "B008",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ARG001", "ARG002", "SIM117"]
+# Слоты и свойства, видимые из QML, называются в стиле camelCase.
+"src/mediadl/ui/controllers/*" = ["N802", "N803", "N815", "ARG002"]
+"src/mediadl/ui/models/*" = ["N802", "N803"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["mediadl"]
+
+# ---------------------------------------------------------------- mypy
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src"]
+strict_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = false
+disallow_untyped_defs = false
+check_untyped_defs = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+exclude = ["build/", "dist/", "vendor/"]
+
+[[tool.mypy.overrides]]
+module = ["mutagen.*"]
+ignore_errors = true
+
+# Контроллеры QML объявляют свойства и слоты строковыми именами Qt-типов
+# ("QVariantList", "QStringList"). Во время выполнения PySide6 это принимает,
+# но в стабах параметр объявлен как `type`, поэтому mypy ругается. Также
+# обращение к @Property внутри класса стабы видят как объект Property,
+# а не как значение. Эти два кода ошибок здесь отключены осознанно.
+[[tool.mypy.overrides]]
+module = ["mediadl.ui.controllers.*", "mediadl.ui.models.*"]
+disable_error_code = ["arg-type", "operator"]
+
+# ---------------------------------------------------------------- pytest
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q --strict-markers"
+markers = [
+    "integration: тесты, требующие сети или FFmpeg",
+    "ffmpeg: тесты, требующие установленного FFmpeg",
+]
+filterwarnings = ["ignore::DeprecationWarning"]

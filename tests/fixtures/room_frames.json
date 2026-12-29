@@ -1,0 +1,210 @@
+{
+  "buffer_needed": {
+    "intent": 3,
+    "revision": 1,
+    "t": "buffer_needed"
+  },
+  "buffer_override": {
+    "intent": 0,
+    "revision": 0,
+    "room": "BCD-45E",
+    "source_revision": 1,
+    "start": true,
+    "t": "buffer_override"
+  },
+  "error_no_room": {
+    "code": "room_not_found",
+    "details": "",
+    "message": "Комната не найдена. Проверьте код — возможно, хозяин её закрыл.",
+    "t": "error"
+  },
+  "error_version": {
+    "code": "version_mismatch",
+    "details": "",
+    "message": "Версия приложения не совпадает с версией сервера. Обновитесь.",
+    "t": "error"
+  },
+  "handoff_cancel": {
+    "t": "handoff_cancel"
+  },
+  "handoff_complete": {
+    "t": "handoff_complete"
+  },
+  "handoff_prepare": {
+    "t": "handoff_prepare"
+  },
+  "handoff_ready": {
+    "t": "handoff_ready"
+  },
+  "hello": {
+    "name": "Телефон",
+    "t": "hello",
+    "version": 23
+  },
+  "hello_handoff": {
+    "handoff": true,
+    "name": "Телефон",
+    "resume_token": "fedcba9876543210",
+    "t": "hello",
+    "version": 23
+  },
+  "join_room": {
+    "code": "ACD-34F",
+    "t": "join_room"
+  },
+  "leave_room": {
+    "t": "leave_room"
+  },
+  "peer_joined": {
+    "peer": {
+      "awaited": true,
+      "bufferIntent": 0,
+      "canControl": false,
+      "canStartAnyway": false,
+      "download": "running",
+      "downloadBytes": 0,
+      "downloadShare": 0.42,
+      "downloadSpeed": 0,
+      "downloadTotal": 0,
+      "host": false,
+      "id": "e5f6a7b8",
+      "name": "Гость с длинным именем"
+    },
+    "t": "peer_joined"
+  },
+  "peer_left": {
+    "host": "a1b2c3d4",
+    "members": 1,
+    "peer_id": "e5f6a7b8",
+    "t": "peer_left"
+  },
+  "peers_state": {
+    "peers": [
+      {
+        "awaited": false,
+        "bufferIntent": 0,
+        "canControl": true,
+        "canStartAnyway": false,
+        "download": "idle",
+        "downloadBytes": 0,
+        "downloadShare": -1.0,
+        "downloadSpeed": 0,
+        "downloadTotal": 0,
+        "host": true,
+        "id": "a1b2c3d4",
+        "name": "Хозяин",
+        "paused": true,
+        "position": 0.0
+      },
+      {
+        "awaited": true,
+        "bufferIntent": 0,
+        "canControl": false,
+        "canStartAnyway": false,
+        "download": "running",
+        "downloadBytes": 0,
+        "downloadShare": 0.42,
+        "downloadSpeed": 0,
+        "downloadTotal": 0,
+        "host": false,
+        "id": "e5f6a7b8",
+        "name": "Гость с длинным именем",
+        "paused": false,
+        "position": 137.25
+      }
+    ],
+    "server_ms": 1788512401000,
+    "t": "peers_state"
+  },
+  "report_state": {
+    "paused": false,
+    "position": 137.25,
+    "t": "report_state"
+  },
+  "room": {
+    "code": "ACD-34F",
+    "host": "a1b2c3d4",
+    "members": [
+      {
+        "awaited": false,
+        "bufferIntent": 0,
+        "canControl": true,
+        "canStartAnyway": false,
+        "download": "idle",
+        "downloadBytes": 0,
+        "downloadShare": -1.0,
+        "downloadSpeed": 0,
+        "downloadTotal": 0,
+        "host": true,
+        "id": "a1b2c3d4",
+        "name": "Хозяин"
+      },
+      {
+        "awaited": false,
+        "bufferIntent": 0,
+        "canControl": false,
+        "canStartAnyway": false,
+        "download": "running",
+        "downloadBytes": 0,
+        "downloadShare": 0.42,
+        "downloadSpeed": 0,
+        "downloadTotal": 0,
+        "host": false,
+        "id": "e5f6a7b8",
+        "name": "Гость с длинным именем"
+      }
+    ],
+    "playback": {
+      "at_ms": 0,
+      "auto_resume": false,
+      "intent": 0,
+      "paused": true,
+      "pending": false,
+      "position": 0.0,
+      "revision": 0
+    },
+    "private": false,
+    "queue": [],
+    "queue_revision": 0,
+    "source": {
+      "item_id": "",
+      "kind": "",
+      "owner": "",
+      "revision": 0,
+      "title": "",
+      "url": ""
+    },
+    "t": "room"
+  },
+  "room_privacy": {
+    "private": true,
+    "t": "room_privacy"
+  },
+  "source": {
+    "item_id": "c0ffee12",
+    "kind": "personal",
+    "owner": "a1b2c3d4",
+    "playback": {
+      "at_ms": 0,
+      "auto_resume": false,
+      "intent": 0,
+      "paused": true,
+      "pending": false,
+      "position": 0.0,
+      "revision": 0
+    },
+    "revision": 1,
+    "t": "source",
+    "title": "Личное видео",
+    "url": "https://media.example.invalid/current.mp4"
+  },
+  "welcome": {
+    "name": "Хозяин",
+    "peer_id": "a1b2c3d4",
+    "resume_token": "fedcba9876543210",
+    "server_ms": 1788512400000,
+    "t": "welcome",
+    "upload_token": "0123456789abcdef",
+    "version": 23
+  }
+}

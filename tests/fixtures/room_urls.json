@@ -1,0 +1,45 @@
+{
+  "_about": "Ссылки комнаты: набор примеров для protocol.clean_url (ПК и сервер). Управляющие знаки, включая CR/LF/TAB/NEL, отвергаются до обрезки краёв. Безопасные внешние пробелы и NBSP обрезаются; внутри — только печатные знаки без пробела. Предел MAX_URL_LENGTH — в байтах UTF-8 после обрезки. clean — что вернёт очистка, если отличается от url; пусто — отвергнуто.",
+  "literal": [
+    {"name": "обычная ссылка", "url": "https://example.com/watch?v=abc123", "accepted": true},
+    {"name": "кириллица и эмодзи в пути — печатные знаки", "url": "https://example.com/видео/😀?серия=1", "accepted": true},
+    {"name": "обычные пробелы по краям убираются", "url": "  https://example.com/a  ", "accepted": true, "clean": "https://example.com/a"},
+    {"name": "CRLF по краям отвергается до обрезки", "url": "  https://example.com/a\r\n", "accepted": false},
+    {"name": "неразрывный пробел по краям убирается", "url": " https://example.com/a ", "accepted": true, "clean": "https://example.com/a"},
+    {"name": "NEL (U+0085) в конце отвергается до обрезки", "url": "https://example.com/a\u0085", "accepted": false},
+    {"name": "табуляция в начале отвергается до обрезки", "url": "\thttps://example.com/a", "accepted": false},
+
+    {"name": "NUL внутри", "url": "https://example.com/a\u0000b", "accepted": false},
+    {"name": "ESC — управляющая последовательность терминала", "url": "https://example.com/\u001b[2Jx", "accepted": false},
+    {"name": "DEL внутри", "url": "https://example.com/a\u007fb", "accepted": false},
+    {"name": "перевод строки внутри", "url": "https://example.com/a\nb", "accepted": false},
+    {"name": "возврат каретки внутри", "url": "https://example.com/a\rb", "accepted": false},
+    {"name": "табуляция внутри", "url": "https://example.com/a\tb", "accepted": false},
+    {"name": "пробел внутри", "url": "https://example.com/a b", "accepted": false},
+    {"name": "неразрывный пробел внутри", "url": "https://example.com/a b", "accepted": false},
+    {"name": "узкий неразрывный пробел внутри", "url": "https://example.com/a b", "accepted": false},
+    {"name": "знак направления справа налево (RLM)", "url": "https://example.com/a‏b", "accepted": false},
+    {"name": "переопределение направления (RLO) — подмена видимого адреса", "url": "https://example.com/‮gpj.exe", "accepted": false},
+    {"name": "изоляция направления (RLI)", "url": "https://example.com/a⁧b", "accepted": false},
+    {"name": "пробел нулевой ширины", "url": "https://example.com/a​b", "accepted": false},
+    {"name": "BOM внутри", "url": "https://example.com/a﻿b", "accepted": false},
+    {"name": "мягкий перенос", "url": "https://example.com/a­b", "accepted": false},
+    {"name": "разделитель строк U+2028 внутри", "url": "https://example.com/a b", "accepted": false},
+    {"name": "разделитель абзацев U+2029 внутри", "url": "https://example.com/a b", "accepted": false},
+    {"name": "NEL (U+0085) внутри", "url": "https://example.com/a\u0085b", "accepted": false},
+    {"name": "частная область U+E000", "url": "https://example.com/ab", "accepted": false},
+    {"name": "одиночный суррогат", "url": "https://example.com/a\ud800b", "accepted": false},
+    {"name": "неназначенный знак U+0378", "url": "https://example.com/a͸b", "accepted": false}
+  ],
+  "sized": [
+    {"name": "ровно 2048 байт: кириллица", "prefix": "https://example.com/", "fill": "я", "repeat": 1014, "suffix": "", "bytes": 2048, "accepted": true},
+    {"name": "2049 байт: кириллица", "prefix": "https://example.com/", "fill": "я", "repeat": 1014, "suffix": "a", "bytes": 2049, "accepted": false},
+    {"name": "ровно 2048 байт: эмодзи", "prefix": "https://example.com/", "fill": "😀", "repeat": 507, "suffix": "", "bytes": 2048, "accepted": true},
+    {"name": "2049 байт: эмодзи", "prefix": "https://example.com/", "fill": "😀", "repeat": 507, "suffix": "a", "bytes": 2049, "accepted": false},
+    {"name": "ровно 2048 байт: латиница", "prefix": "https://example.com/", "fill": "a", "repeat": 2028, "suffix": "", "bytes": 2048, "accepted": true},
+    {"name": "2049 байт: латиница", "prefix": "https://example.com/", "fill": "a", "repeat": 2029, "suffix": "", "bytes": 2049, "accepted": false},
+    {"name": "предел считается после безопасных краёв: 2048 байт кириллицы в пробелах", "prefix": "  https://example.com/", "fill": "я", "repeat": 1014, "suffix": "  ", "bytes": 2048, "accepted": true},
+    {"name": "2048 байт кириллицы с LF в конце всё равно отвергаются", "prefix": "  https://example.com/", "fill": "я", "repeat": 1014, "suffix": "\n", "bytes": 2048, "accepted": false},
+    {"name": "1100 знаков кириллицы — в знаках под пределом, в байтах 2220", "prefix": "https://example.com/", "fill": "ж", "repeat": 1100, "suffix": "", "bytes": 2220, "accepted": false}
+  ]
+}
